@@ -202,6 +202,46 @@ public partial class MainWindow : Window
     private void OnProfileDownload(object sender, RoutedEventArgs e) => SetProfile("download", ProfileDownloadBtn);
     private void OnProfileFocus(object sender, RoutedEventArgs e) => SetProfile("focus", ProfileFocusBtn);
 
+    private System.Windows.Forms.NotifyIcon? _tray;
+
+    private void SetupTray()
+    {
+        _tray = new System.Windows.Forms.NotifyIcon
+        {
+            Text = "Lupard",
+            Visible = true,
+            Icon = System.Drawing.Icon.ExtractAssociatedIcon(
+                System.Reflection.Assembly.GetExecutingAssembly().Location),
+        };
+        var menu = new System.Windows.Forms.ContextMenuStrip();
+        menu.Items.Add("Lupard", null, (_, _) => { Show(); WindowState = WindowState.Normal; Activate(); });
+        menu.Items.Add((string)FindResource("EmergencyStop"), null, async (_, _) => await _service.EmergencyStopAsync());
+        menu.Items.Add("Exit", null, (_, _) => { _tray.Visible = false; Close(); });
+        _tray.ContextMenuStrip = menu;
+        _tray.DoubleClick += (_, _) => { Show(); WindowState = WindowState.Normal; Activate(); };
+        StateChanged += (_, _) => { if (WindowState == WindowState.Minimized) Hide(); };
+    }
+
+    private void LoadAutoStart()
+    {
+        using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
+            @"Software\Microsoft\Windows\CurrentVersion\Run");
+        AutoStartBox.IsChecked = key?.GetValue("Lupard") != null;
+    }
+
+    private void OnAutoStart(object sender, RoutedEventArgs e)
+    {
+        using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(
+            @"Software\Microsoft\Windows\CurrentVersion\Run");
+        if (AutoStartBox.IsChecked == true)
+            key.SetValue("Lupard", "\"" + System.Reflection.Assembly.GetExecutingAssembly().Location + "\"");
+        else
+            key.DeleteValue("Lupard", false);
+    }
+
+    private async void OnEmergencyStop(object sender, RoutedEventArgs e) =>
+        await _service.EmergencyStopAsync();
+
     private void OnAccessAllow(object sender, RoutedEventArgs e) => SetAccess(AppAccess.Allow);
     private void OnAccessAsk(object sender, RoutedEventArgs e) => SetAccess(AppAccess.Ask);
     private void OnAccessBlock(object sender, RoutedEventArgs e) => SetAccess(AppAccess.Block);

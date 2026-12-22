@@ -95,6 +95,9 @@ public sealed class ServiceClient
         catch { return (0, ""); }
     }
 
+    public Task<bool> EmergencyStopAsync() =>
+        SendAsync("{\"command\":\"emergency_stop\"}");
+
     public Task<bool> PingAsync() => SendAsync("{\"command\":\"ping\"}");
 
     private static async Task<bool> SendAsync(string json)

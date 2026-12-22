@@ -40,4 +40,6 @@
     <sys:String x:Key="ProfileGaming">گیمینگ</sys:String>
     <sys:String x:Key="ProfileDownload">دانلود</sys:String>
     <sys:String x:Key="ProfileFocus">تمرکز</sys:String>
+    <sys:String x:Key="EmergencyStop">توقف اضطراری همه محدودیت‌ها</sys:String>
+    <sys:String x:Key="AutoStart">شروع با ویندوز</sys:String>
 </ResourceDictionary>

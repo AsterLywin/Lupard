@@ -54,6 +54,12 @@
                                 x:Name="ProfileFocusBtn" Click="OnProfileFocus" Margin="0,0,6,6" />
                     </WrapPanel>
 
+                    <Button Content="{DynamicResource EmergencyStop}" Style="{StaticResource ChipButton}"
+                            Click="OnEmergencyStop" Margin="0,24,0,0" />
+                    <CheckBox x:Name="AutoStartBox" Content="{DynamicResource AutoStart}"
+                              Margin="4,14,0,0" Click="OnAutoStart"
+                              Foreground="{DynamicResource MutedTextBrush}" />
+
                     <TextBlock Text="تم" Margin="4,30,0,10" FontWeight="SemiBold"
                                Foreground="{DynamicResource MutedTextBrush}" />
                     <StackPanel Orientation="Horizontal">

@@ -6,7 +6,7 @@ param(
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.Windows.Forms
 
-$process = Start-Process -FilePath $ExePath -PassThru
+$process = Start-Process -FilePath $ExePath -ArgumentList "--preview" -PassThru
 try {
     Start-Sleep -Seconds 8
     $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds

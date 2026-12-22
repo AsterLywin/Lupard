@@ -50,6 +50,12 @@ impl Shaper {
 
     pub fn has_limits(&self) -> bool { !self.rates.is_empty() }
 
+    pub fn seed_usage(&mut self, totals: &HashMap<String, u64>) {
+        for (path, total) in totals {
+            self.counters.entry(path.clone()).or_default().download_bytes = *total;
+        }
+    }
+
     /// Record a packet and return how long to hold it before reinjection.
     /// `None` means drop it (queue full or delay beyond the bound) so a
     /// stalled app can never grow memory without limit.

@@ -23,6 +23,9 @@ fn wide(text: &str) -> Vec<u16> {
 pub fn run() -> Result<(), String> {
     let firewall = WfpFirewall::open()?;
     let mut engine = Engine::new(firewall);
+    engine.restore(crate::storage::load_rules());
+    crate::windows_windivert::shaper().lock().unwrap().seed_usage(&crate::storage::load_usage());
+    crate::windows_windivert::sync_limits(&engine.rules());
     crate::windows_windivert::start();
     let pipe_name = wide(r"\\.\pipe\LupardService");
 
@@ -84,6 +87,7 @@ pub fn run() -> Result<(), String> {
                 let totals: std::collections::HashMap<String, u64> =
                     rates.iter().map(|(k, v)| (k.clone(), v.2)).collect();
                 engine.enforce_quota(&totals);
+                crate::storage::save_usage(&totals);
                 let mut stats = collect_stats();
                 for app in stats.iter_mut() {
                     if let Some((down, up, total)) = rates.get(&crate::protocol::normalize_path(&app.executable_path)) {
@@ -98,6 +102,7 @@ pub fn run() -> Result<(), String> {
                 Ok(request) => {
                     let response = engine.handle(request);
                     crate::windows_windivert::sync_limits(&engine.rules());
+                    crate::storage::save_rules(&engine.rules());
                     response
                 }
                 Err(error) => Response::Error { message: error.to_string() },
@@ -122,4 +127,23 @@ pub fn run() -> Result<(), String> {
             CloseHandle(pipe);
         }
     }
+}
+
+
+/// --install / --uninstall: register the background service with recovery.
+pub fn service_command(args: &[String]) -> i32 {
+    let exe = match std::env::current_exe() { Ok(p) => p, Err(_) => return 1 };
+    let run = |cmd: &str, cmd_args: &[&str]| {
+        std::process::Command::new(cmd).args(cmd_args).status().map(|s| s.success()).unwrap_or(false)
+    };
+    if args.iter().any(|a| a == "--uninstall") {
+        run("sc.exe", &["stop", "LupardService"]);
+        return if run("sc.exe", &["delete", "LupardService"]) { 0 } else { 1 };
+    }
+    let bin = format!("\"{}\"", exe.display());
+    let created = run("sc.exe", &["create", "LupardService", "binPath=", &bin, "start=", "auto", "DisplayName=", "Lupard Service"]);
+    if !created { return 1; }
+    run("sc.exe", &["description", "LupardService", "Lupard per-app internet control"]);
+    run("sc.exe", &["failure", "LupardService", "reset=", "86400", "actions=", "restart/5000/restart/5000/restart/30000"]);
+    if run("sc.exe", &["start", "LupardService"]) { 0 } else { 1 }
 }

@@ -74,6 +74,13 @@ impl<F: Firewall> Engine<F> {
 
     pub fn rules(&self) -> Vec<RuleDto> { self.rule_list() }
 
+    pub fn restore(&mut self, rules: Vec<RuleDto>) {
+        for rule in rules {
+            self.rules.insert(normalize_path(&rule.executable_path), rule);
+        }
+        let _ = self.firewall.apply(&self.rule_list());
+    }
+
     /// Block apps whose counted usage reached their quota.
     pub fn enforce_quota(&mut self, totals: &HashMap<String, u64>) {
         let mut changed = false;

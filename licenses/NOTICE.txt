@@ -1,0 +1,5 @@
+Lupard includes WinDivert 2.2.2 (https://reqrypt.org/windivert.html),
+used under the GNU Lesser General Public License version 3 (LGPL-3.0).
+WinDivert.dll and WinDivert64.sys are separate, replaceable files.
+The corresponding WinDivert source is available from
+https://github.com/basil00/Divert/releases/tag/v2.2.2

@@ -35,4 +35,5 @@
     <sys:String x:Key="ApplyLimits">Apply limits</sys:String>
     <sys:String x:Key="VpnActive">VPN active</sys:String>
     <sys:String x:Key="VpnProxy">Proxy active</sys:String>
+    <sys:String x:Key="AskPrompt">This app wants to use the internet. Allow it?\n{0}</sys:String>
 </ResourceDictionary>

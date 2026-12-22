@@ -121,7 +121,7 @@ impl Firewall for WfpFirewall {
             FWPM_LAYER_ALE_AUTH_RECV_ACCEPT_V4,
             FWPM_LAYER_ALE_AUTH_RECV_ACCEPT_V6,
         ];
-        for rule in rules.iter().filter(|rule| rule.access == Access::Block) {
+        for rule in rules.iter().filter(|rule| rule.access != Access::Allow) {
             for layer in layers {
                 self.add_block_filter(&rule.executable_path, layer)?;
             }
@@ -290,6 +290,7 @@ pub fn flow_owners() -> HashMap<crate::packet::FlowKey, String> {
             }
         }
     }
+    flow_owners_v6(&mut owners);
     owners
 }
 
@@ -318,4 +319,62 @@ pub fn adapter_descriptions() -> Vec<String> {
 pub fn vpn_status() -> crate::vpn::VpnStatus {
     let processes: Vec<String> = collect_stats().into_iter().map(|a| a.executable_path).collect();
     crate::vpn::classify(&adapter_descriptions(), &processes)
+}
+
+
+fn ipv6_text(bytes: &[u8; 16]) -> String {
+    let mut parts = Vec::new();
+    for i in (0..16).step_by(2) {
+        parts.push(format!("{:x}", u16::from_be_bytes([bytes[i], bytes[i + 1]])));
+    }
+    parts.join(":")
+}
+
+/// IPv6 flows merged into the same owner map as IPv4.
+pub fn flow_owners_v6(owners: &mut HashMap<crate::packet::FlowKey, String>) {
+    use windows_sys::Win32::NetworkManagement::IpHelper::{
+        MIB_TCP6ROW_OWNER_PID, MIB_TCP6TABLE_OWNER_PID, MIB_UDP6ROW_OWNER_PID,
+        MIB_UDP6TABLE_OWNER_PID,
+    };
+    let mut paths: HashMap<u32, Option<String>> = HashMap::new();
+    unsafe {
+        let mut size = 0u32;
+        GetExtendedTcpTable(null_mut(), &mut size, 0, 23, TCP_TABLE_OWNER_PID_ALL, 0);
+        if size > 0 {
+            let mut buffer = vec![0u8; size as usize];
+            if GetExtendedTcpTable(buffer.as_mut_ptr() as *mut c_void, &mut size, 0, 23, TCP_TABLE_OWNER_PID_ALL, 0) == 0 {
+                let table = &*(buffer.as_ptr() as *const MIB_TCP6TABLE_OWNER_PID);
+                let rows = std::slice::from_raw_parts(table.table.as_ptr() as *const MIB_TCP6ROW_OWNER_PID, table.dwNumEntries as usize);
+                for row in rows {
+                    let path = paths.entry(row.dwOwningPid).or_insert_with(|| process_path(row.dwOwningPid)).clone();
+                    if let Some(path) = path {
+                        owners.insert(crate::packet::FlowKey {
+                            protocol: 6,
+                            local_ip: ipv6_text(&row.ucLocalAddr), local_port: net_port(row.dwLocalPort),
+                            remote_ip: ipv6_text(&row.ucRemoteAddr), remote_port: net_port(row.dwRemotePort),
+                        }, path);
+                    }
+                }
+            }
+        }
+        let mut size = 0u32;
+        GetExtendedUdpTable(null_mut(), &mut size, 0, 23, UDP_TABLE_OWNER_PID, 0);
+        if size > 0 {
+            let mut buffer = vec![0u8; size as usize];
+            if GetExtendedUdpTable(buffer.as_mut_ptr() as *mut c_void, &mut size, 0, 23, UDP_TABLE_OWNER_PID, 0) == 0 {
+                let table = &*(buffer.as_ptr() as *const MIB_UDP6TABLE_OWNER_PID);
+                let rows = std::slice::from_raw_parts(table.table.as_ptr() as *const MIB_UDP6ROW_OWNER_PID, table.dwNumEntries as usize);
+                for row in rows {
+                    let path = paths.entry(row.dwOwningPid).or_insert_with(|| process_path(row.dwOwningPid)).clone();
+                    if let Some(path) = path {
+                        owners.insert(crate::packet::FlowKey {
+                            protocol: 17,
+                            local_ip: ipv6_text(&row.ucLocalAddr), local_port: net_port(row.dwLocalPort),
+                            remote_ip: String::new(), remote_port: 0,
+                        }, path);
+                    }
+                }
+            }
+        }
+    }
 }

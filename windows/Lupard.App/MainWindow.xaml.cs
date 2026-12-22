@@ -162,6 +162,25 @@ public partial class MainWindow : Window
         };
     }
 
+    private readonly System.Collections.Generic.HashSet<string> _promptedAsk = new();
+
+    private async void CheckPendingAsk()
+    {
+        foreach (string path in await _service.GetPendingAskAsync())
+        {
+            if (!_promptedAsk.Add(path)) continue;
+            var answer = MessageBox.Show(
+                string.Format((string)FindResource("AskPrompt"), path),
+                "Lupard", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            var app = new AppItem
+            {
+                ExecutablePath = path,
+                Access = answer == MessageBoxResult.Yes ? AppAccess.Allow : AppAccess.Block,
+            };
+            await _service.SetAccessAsync(app);
+        }
+    }
+
     private void OnAccessAllow(object sender, RoutedEventArgs e) => SetAccess(AppAccess.Allow);
     private void OnAccessAsk(object sender, RoutedEventArgs e) => SetAccess(AppAccess.Ask);
     private void OnAccessBlock(object sender, RoutedEventArgs e) => SetAccess(AppAccess.Block);

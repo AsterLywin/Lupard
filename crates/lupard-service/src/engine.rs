@@ -56,6 +56,11 @@ impl<F: Firewall> Engine<F> {
             }
             Request::ListRules => Response::Rules { rules: self.rule_list() },
             Request::Stats => Response::Stats { apps: self.stats.clone() },
+            Request::PendingAsk => Response::Pending {
+                apps: self.rule_list().into_iter()
+                    .filter(|r| r.access == Access::Ask)
+                    .map(|r| r.executable_path).collect(),
+            },
             Request::VpnStatus => Response::Vpn { mode: "none".into(), name: String::new() },
             Request::EmergencyStop => {
                 self.rules.clear();

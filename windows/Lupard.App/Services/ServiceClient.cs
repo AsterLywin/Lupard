@@ -45,6 +45,26 @@ public sealed class ServiceClient
         catch { return "none"; }
     }
 
+    public async Task<System.Collections.Generic.List<string>> GetPendingAskAsync()
+    {
+        var result = new System.Collections.Generic.List<string>();
+        try
+        {
+            using var pipe = new NamedPipeClientStream(".", "LupardService", PipeDirection.InOut);
+            await pipe.ConnectAsync(800);
+            byte[] payload = Encoding.UTF8.GetBytes("{\"command\":\"pending_ask\"}");
+            await pipe.WriteAsync(payload, 0, payload.Length);
+            byte[] buffer = new byte[65536];
+            int read = await pipe.ReadAsync(buffer, 0, buffer.Length);
+            string response = Encoding.UTF8.GetString(buffer, 0, read);
+            foreach (System.Text.RegularExpressions.Match m in
+                System.Text.RegularExpressions.Regex.Matches(response, "\"([A-Za-z]:\\\\[^\"]+)\""))
+                result.Add(m.Groups[1].Value.Replace("\\\\", "\\"));
+        }
+        catch { }
+        return result;
+    }
+
     public Task<bool> PingAsync() => SendAsync("{\"command\":\"ping\"}");
 
     private static async Task<bool> SendAsync(string json)

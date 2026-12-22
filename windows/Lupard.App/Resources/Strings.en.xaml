@@ -32,4 +32,5 @@
     <sys:String x:Key="LoadingApps">Reading apps…</sys:String>
     <sys:String x:Key="NoApps">No apps found</sys:String>
     <sys:String x:Key="DropHint">Drop a portable app here</sys:String>
+    <sys:String x:Key="ApplyLimits">Apply limits</sys:String>
 </ResourceDictionary>

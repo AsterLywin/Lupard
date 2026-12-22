@@ -32,4 +32,5 @@
     <sys:String x:Key="LoadingApps">در حال خواندن برنامه‌ها…</sys:String>
     <sys:String x:Key="NoApps">برنامه‌ای پیدا نشد</sys:String>
     <sys:String x:Key="DropHint">برنامه پرتابل را اینجا رها کن</sys:String>
+    <sys:String x:Key="ApplyLimits">اعمال محدودیت‌ها</sys:String>
 </ResourceDictionary>

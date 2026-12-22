@@ -269,6 +269,10 @@
                                 <TextBlock x:Name="UploadLimitText" Text="{DynamicResource NoLimit}"
                                            DockPanel.Dock="Left" FontWeight="SemiBold" />
                             </DockPanel>
+                            <TextBox x:Name="DownloadLimitBox" Margin="0,14,0,0" Padding="10,7"
+                                     ToolTip="Mbps" />
+                            <TextBox x:Name="UploadLimitBox" Margin="0,8,0,0" Padding="10,7"
+                                     ToolTip="Mbps" />
                         </StackPanel>
                     </Border>
 
@@ -277,6 +281,9 @@
                             <TextBlock Text="{DynamicResource DataQuota}" FontWeight="SemiBold" />
                             <TextBlock x:Name="QuotaText" Text="{DynamicResource NoLimit}"
                                        Foreground="{DynamicResource MutedTextBrush}" Margin="0,10,0,0" />
+                            <TextBox x:Name="QuotaBox" Margin="0,12,0,0" Padding="10,7" ToolTip="MB" />
+                            <Button Content="{DynamicResource ApplyLimits}" Margin="0,14,0,0"
+                                    Style="{StaticResource PrimaryButton}" Click="OnApplyLimits" />
                         </StackPanel>
                     </Border>
                 </StackPanel>

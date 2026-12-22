@@ -46,6 +46,9 @@ public sealed class AppItem : INotifyPropertyChanged
     public string DownloadLimit { get; set; } = "بدون محدودیت";
     public string UploadLimit { get; set; } = "بدون محدودیت";
     public string Quota { get; set; } = "بدون محدودیت";
+    public ulong? DownloadLimitBps { get; set; }
+    public ulong? UploadLimitBps { get; set; }
+    public ulong? QuotaBytes { get; set; }
     public string DownloadSpeed { get; set; } = "↓ 0 KB/s";
     public string UploadSpeed { get; set; } = "↑ 0 KB/s";
     public string UsageToday { get; set; } = "0 MB";

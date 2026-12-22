@@ -235,3 +235,60 @@ pub fn collect_stats() -> Vec<AppStatsDto> {
     stats.sort_by(|a, b| a.executable_path.cmp(&b.executable_path));
     stats
 }
+
+fn dotted(addr: u32) -> String {
+    let b = addr.to_le_bytes();
+    format!("{}.{}.{}.{}", b[0], b[1], b[2], b[3])
+}
+fn net_port(value: u32) -> u16 {
+    let b = value.to_le_bytes();
+    u16::from_be_bytes([b[0], b[1]])
+}
+
+/// Map each live IPv4 flow to its owning executable path. Used to attribute
+/// WinDivert packets (which carry no PID) to an application.
+pub fn flow_owners() -> HashMap<crate::packet::FlowKey, String> {
+    let mut owners = HashMap::new();
+    let mut paths: HashMap<u32, Option<String>> = HashMap::new();
+    unsafe {
+        let mut size = 0u32;
+        GetExtendedTcpTable(null_mut(), &mut size, 0, 2, TCP_TABLE_OWNER_PID_ALL, 0);
+        if size > 0 {
+            let mut buffer = vec![0u8; size as usize];
+            if GetExtendedTcpTable(buffer.as_mut_ptr() as *mut c_void, &mut size, 0, 2, TCP_TABLE_OWNER_PID_ALL, 0) == 0 {
+                let table = &*(buffer.as_ptr() as *const MIB_TCPTABLE_OWNER_PID);
+                let rows = std::slice::from_raw_parts(table.table.as_ptr() as *const MIB_TCPROW_OWNER_PID, table.dwNumEntries as usize);
+                for row in rows {
+                    let path = paths.entry(row.dwOwningPid).or_insert_with(|| process_path(row.dwOwningPid)).clone();
+                    if let Some(path) = path {
+                        owners.insert(crate::packet::FlowKey {
+                            protocol: 6,
+                            local_ip: dotted(row.dwLocalAddr), local_port: net_port(row.dwLocalPort),
+                            remote_ip: dotted(row.dwRemoteAddr), remote_port: net_port(row.dwRemotePort),
+                        }, path);
+                    }
+                }
+            }
+        }
+        let mut size = 0u32;
+        GetExtendedUdpTable(null_mut(), &mut size, 0, 2, UDP_TABLE_OWNER_PID, 0);
+        if size > 0 {
+            let mut buffer = vec![0u8; size as usize];
+            if GetExtendedUdpTable(buffer.as_mut_ptr() as *mut c_void, &mut size, 0, 2, UDP_TABLE_OWNER_PID, 0) == 0 {
+                let table = &*(buffer.as_ptr() as *const MIB_UDPTABLE_OWNER_PID);
+                let rows = std::slice::from_raw_parts(table.table.as_ptr() as *const MIB_UDPROW_OWNER_PID, table.dwNumEntries as usize);
+                for row in rows {
+                    let path = paths.entry(row.dwOwningPid).or_insert_with(|| process_path(row.dwOwningPid)).clone();
+                    if let Some(path) = path {
+                        owners.insert(crate::packet::FlowKey {
+                            protocol: 17,
+                            local_ip: dotted(row.dwLocalAddr), local_port: net_port(row.dwLocalPort),
+                            remote_ip: String::new(), remote_port: 0,
+                        }, path);
+                    }
+                }
+            }
+        }
+    }
+    owners
+}

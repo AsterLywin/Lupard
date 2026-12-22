@@ -17,9 +17,12 @@ public sealed class ServiceClient
             _ => "allow",
         };
         string path = app.ExecutablePath.Replace("\\", "\\\\").Replace("\"", "\\\"");
+        string Num(ulong? v) => v.HasValue ? v.Value.ToString() : "null";
         string json = "{\"command\":\"set_rule\",\"rule\":{\"executable_path\":\"" + path +
                       "\",\"access\":\"" + access +
-                      "\",\"download_limit_bps\":null,\"upload_limit_bps\":null,\"quota_bytes\":null}}";
+                      "\",\"download_limit_bps\":" + Num(app.DownloadLimitBps) +
+                      ",\"upload_limit_bps\":" + Num(app.UploadLimitBps) +
+                      ",\"quota_bytes\":" + Num(app.QuotaBytes) + "}}";
         return await SendAsync(json);
     }
 

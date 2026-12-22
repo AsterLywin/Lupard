@@ -1,10 +1,14 @@
 mod engine;
+mod packet;
+mod shaper;
 mod protocol;
 
 #[cfg(windows)]
 mod windows_engine;
 #[cfg(windows)]
 mod windows_pipe;
+#[cfg(windows)]
+mod windows_windivert;
 
 fn main() {
     #[cfg(windows)]

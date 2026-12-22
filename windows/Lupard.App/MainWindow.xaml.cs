@@ -123,6 +123,22 @@ public partial class MainWindow : Window
         AccessBlock.Tag = _selectedApp?.Access == AppAccess.Block ? "Selected" : null;
     }
 
+    private void OnApplyLimits(object sender, RoutedEventArgs e)
+    {
+        if (_selectedApp == null) return;
+        ulong? Mbps(string text) =>
+            double.TryParse(text, System.Globalization.NumberStyles.Any,
+                System.Globalization.CultureInfo.InvariantCulture, out double v) && v > 0
+                ? (ulong)(v * 1_000_000) : null;
+        _selectedApp.DownloadLimitBps = Mbps(DownloadLimitBox.Text);
+        _selectedApp.UploadLimitBps = Mbps(UploadLimitBox.Text);
+        _selectedApp.QuotaBytes =
+            double.TryParse(QuotaBox.Text, System.Globalization.NumberStyles.Any,
+                System.Globalization.CultureInfo.InvariantCulture, out double mb) && mb > 0
+                ? (ulong)(mb * 1024 * 1024) : null;
+        _ = _service.SetAccessAsync(_selectedApp);
+    }
+
     private void OnAccessAllow(object sender, RoutedEventArgs e) => SetAccess(AppAccess.Allow);
     private void OnAccessAsk(object sender, RoutedEventArgs e) => SetAccess(AppAccess.Ask);
     private void OnAccessBlock(object sender, RoutedEventArgs e) => SetAccess(AppAccess.Block);

@@ -72,6 +72,23 @@ impl<F: Firewall> Engine<F> {
         rules
     }
 
+    pub fn rules(&self) -> Vec<RuleDto> { self.rule_list() }
+
+    /// Block apps whose counted usage reached their quota.
+    pub fn enforce_quota(&mut self, totals: &HashMap<String, u64>) {
+        let mut changed = false;
+        for (key, rule) in self.rules.iter_mut() {
+            if let Some(quota) = rule.quota_bytes {
+                if quota > 0 && rule.access != Access::Block
+                    && totals.get(key).copied().unwrap_or(0) >= quota {
+                    rule.access = Access::Block;
+                    changed = true;
+                }
+            }
+        }
+        if changed { let _ = self.firewall.apply(&self.rule_list()); }
+    }
+
     pub fn blocked_rules(&self) -> Vec<RuleDto> {
         self.rule_list().into_iter().filter(|r| r.access == Access::Block).collect()
     }

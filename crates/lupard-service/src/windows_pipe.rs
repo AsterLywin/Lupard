@@ -23,6 +23,7 @@ fn wide(text: &str) -> Vec<u16> {
 pub fn run() -> Result<(), String> {
     let firewall = WfpFirewall::open()?;
     let mut engine = Engine::new(firewall);
+    crate::windows_windivert::start();
     let pipe_name = wide(r"\\.\pipe\LupardService");
 
     // SYSTEM and Administrators: full. Interactive users: read/write.
@@ -78,9 +79,27 @@ pub fn run() -> Result<(), String> {
             )
         };
         if ok != 0 && read > 0 {
-            engine.set_stats(collect_stats());
+            {
+                let rates = crate::windows_windivert::shaper().lock().unwrap().take_rates();
+                let totals: std::collections::HashMap<String, u64> =
+                    rates.iter().map(|(k, v)| (k.clone(), v.2)).collect();
+                engine.enforce_quota(&totals);
+                let mut stats = collect_stats();
+                for app in stats.iter_mut() {
+                    if let Some((down, up, total)) = rates.get(&crate::protocol::normalize_path(&app.executable_path)) {
+                        app.download_bps = *down;
+                        app.upload_bps = *up;
+                        app.usage_today_bytes = *total;
+                    }
+                }
+                engine.set_stats(stats);
+            }
             let response = match serde_json::from_slice::<Request>(&buffer[..read as usize]) {
-                Ok(request) => engine.handle(request),
+                Ok(request) => {
+                    let response = engine.handle(request);
+                    crate::windows_windivert::sync_limits(&engine.rules());
+                    response
+                }
                 Err(error) => Response::Error { message: error.to_string() },
             };
             if let Ok(mut payload) = serde_json::to_vec(&response) {

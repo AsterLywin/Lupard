@@ -22,7 +22,10 @@ public sealed class ServiceClient
                       "\",\"access\":\"" + access +
                       "\",\"download_limit_bps\":" + Num(app.DownloadLimitBps) +
                       ",\"upload_limit_bps\":" + Num(app.UploadLimitBps) +
-                      ",\"quota_bytes\":" + Num(app.QuotaBytes) + "}}";
+                      ",\"quota_bytes\":" + Num(app.QuotaBytes) +
+                      ",\"schedule_start\":" + (app.ScheduleStart?.ToString() ?? "null") +
+                      ",\"schedule_end\":" + (app.ScheduleEnd?.ToString() ?? "null") +
+                      ",\"schedule_days\":0}}";
         return await SendAsync(json);
     }
 

@@ -49,6 +49,8 @@ public sealed class AppItem : INotifyPropertyChanged
     public ulong? DownloadLimitBps { get; set; }
     public ulong? UploadLimitBps { get; set; }
     public ulong? QuotaBytes { get; set; }
+    public int? ScheduleStart { get; set; }
+    public int? ScheduleEnd { get; set; }
     public string DownloadSpeed { get; set; } = "↓ 0 KB/s";
     public string UploadSpeed { get; set; } = "↑ 0 KB/s";
     public string UsageToday { get; set; } = "0 MB";

@@ -113,6 +113,16 @@ impl<F: Firewall> Engine<F> {
         if changed { let _ = self.firewall.apply(&self.rule_list()); }
     }
 
+    /// Re-apply rules for the current time: scheduled rules only bite
+    /// inside their window.
+    pub fn apply_schedule(&mut self, minute: u16, weekday: u8) {
+        let effective: Vec<RuleDto> = self.rule_list().into_iter().map(|mut rule| {
+            if !rule.active_at(minute, weekday) { rule.access = Access::Allow; }
+            rule
+        }).collect();
+        let _ = self.firewall.apply(&effective);
+    }
+
     pub fn blocked_rules(&self) -> Vec<RuleDto> {
         self.rule_list().into_iter().filter(|r| r.access == Access::Block).collect()
     }
@@ -127,7 +137,7 @@ mod tests {
         let mut engine = Engine::new(NoopFirewall);
         engine.handle(Request::SetRule { rule: RuleDto {
             executable_path: r"C:\Apps\A.exe".into(), access: Access::Block,
-            download_limit_bps: None, upload_limit_bps: None, quota_bytes: None,
+            download_limit_bps: None, upload_limit_bps: None, quota_bytes: None, schedule_start: None, schedule_end: None, schedule_days: 0,
         }});
         assert_eq!(engine.blocked_rules().len(), 1);
         engine.handle(Request::EmergencyStop);

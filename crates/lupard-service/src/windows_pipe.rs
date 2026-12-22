@@ -83,6 +83,11 @@ pub fn run() -> Result<(), String> {
         };
         if ok != 0 && read > 0 {
             {
+                unsafe {
+                    let mut now: windows_sys::Win32::System::Time::SYSTEMTIME = std::mem::zeroed();
+                    windows_sys::Win32::System::Time::GetLocalTime(&mut now);
+                    engine.apply_schedule(now.wHour * 60 + now.wMinute, now.wDayOfWeek as u8);
+                }
                 let rates = crate::windows_windivert::shaper().lock().unwrap().take_rates();
                 let totals: std::collections::HashMap<String, u64> =
                     rates.iter().map(|(k, v)| (k.clone(), v.2)).collect();

@@ -17,6 +17,7 @@ public partial class MainWindow : Window
     private enum AppFilter { All, Running, Portable, System }
 
     private readonly InstalledAppDiscovery _discovery = new();
+    private readonly ServiceClient _service = new();
     private readonly ObservableCollection<AppItem> _visibleApps = new();
     private List<AppItem> _allApps = new();
     private AppFilter _filter = AppFilter.All;
@@ -112,6 +113,7 @@ public partial class MainWindow : Window
 
         _selectedApp.Access = access;
         RefreshAccessButtons();
+        _ = _service.SetAccessAsync(_selectedApp);
     }
 
     private void RefreshAccessButtons()

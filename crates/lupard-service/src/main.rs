@@ -1,7 +1,22 @@
+mod engine;
+mod protocol;
+
+#[cfg(windows)]
+mod windows_engine;
+#[cfg(windows)]
+mod windows_pipe;
+
 fn main() {
-    // The Windows service host, WFP integration, WinDivert shaping, and the
-    // ACL-protected named-pipe IPC are added in the engine phase. This entry
-    // point exists so the workspace shape and service boundary are explicit
-    // from the first commit.
-    println!("Lupard service {}", env!("CARGO_PKG_VERSION"));
+    #[cfg(windows)]
+    {
+        if let Err(error) = windows_pipe::run() {
+            eprintln!("Lupard service failed: {error}");
+            std::process::exit(1);
+        }
+    }
+
+    #[cfg(not(windows))]
+    {
+        println!("Lupard service {} (Windows only)", env!("CARGO_PKG_VERSION"));
+    }
 }

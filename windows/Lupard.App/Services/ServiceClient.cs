@@ -1,0 +1,46 @@
+using System;
+using System.IO.Pipes;
+using System.Text;
+using System.Threading.Tasks;
+using Lupard.App.Models;
+
+namespace Lupard.App.Services;
+
+public sealed class ServiceClient
+{
+    public async Task<bool> SetAccessAsync(AppItem app)
+    {
+        string access = app.Access switch
+        {
+            AppAccess.Block => "block",
+            AppAccess.Ask => "ask",
+            _ => "allow",
+        };
+        string path = app.ExecutablePath.Replace("\\", "\\\\").Replace("\"", "\\\"");
+        string json = "{\"command\":\"set_rule\",\"rule\":{\"executable_path\":\"" + path +
+                      "\",\"access\":\"" + access +
+                      "\",\"download_limit_bps\":null,\"upload_limit_bps\":null,\"quota_bytes\":null}}";
+        return await SendAsync(json);
+    }
+
+    public Task<bool> PingAsync() => SendAsync("{\"command\":\"ping\"}");
+
+    private static async Task<bool> SendAsync(string json)
+    {
+        try
+        {
+            using var pipe = new NamedPipeClientStream(".", "LupardService", PipeDirection.InOut);
+            await pipe.ConnectAsync(800);
+            byte[] payload = Encoding.UTF8.GetBytes(json);
+            await pipe.WriteAsync(payload, 0, payload.Length);
+            byte[] buffer = new byte[65536];
+            int read = await pipe.ReadAsync(buffer, 0, buffer.Length);
+            string response = Encoding.UTF8.GetString(buffer, 0, read);
+            return response.Contains("\"result\":\"ok\"") || response.Contains("\"result\":\"pong\"");
+        }
+        catch
+        {
+            return false;
+        }
+    }
+}

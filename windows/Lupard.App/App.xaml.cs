@@ -11,10 +11,10 @@ public partial class App : Application
         var window = new MainWindow();
         if (Array.IndexOf(e.Args, "--preview") >= 0)
         {
-            window.Width = 1000;
-            window.Height = 700;
-            window.MinWidth = 1000;
-            window.MinHeight = 700;
+            window.Width = 1280;
+            window.Height = 800;
+            window.MinWidth = 1280;
+            window.MinHeight = 800;
             window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
         }
         window.Show();

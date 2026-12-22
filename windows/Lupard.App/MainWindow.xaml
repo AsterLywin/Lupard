@@ -183,9 +183,9 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="54" />
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="128" />
-                                    <ColumnDefinition Width="92" />
-                                    <ColumnDefinition Width="84" />
+                                    <ColumnDefinition Width="104" />
+                                    <ColumnDefinition Width="72" />
+                                    <ColumnDefinition Width="76" />
                                 </Grid.ColumnDefinitions>
                                 <Border Width="44" Height="44" CornerRadius="13"
                                         Background="{DynamicResource SurfaceRaisedBrush}">

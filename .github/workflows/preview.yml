@@ -1,0 +1,29 @@
+name: UI Preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/preview.yml"
+      - "tools/capture-preview.ps1"
+
+jobs:
+  preview:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet build windows/Lupard.App/Lupard.App.csproj --configuration Release
+      - name: Capture real UI
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Recurse -Filter Lupard.exe windows/Lupard.App/bin/Release |
+            Select-Object -First 1 -ExpandProperty FullName
+          ./tools/capture-preview.ps1 -ExePath $exe -OutputPath lupard-ui-preview.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lupard-ui-preview
+          path: lupard-ui-preview.png

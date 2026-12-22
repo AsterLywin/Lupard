@@ -7,8 +7,12 @@
     <AssemblyName>Lupard</AssemblyName>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
+      <ApplicationIcon>lupard.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\lupard-logo.png" />
   </ItemGroup>
 </Project>

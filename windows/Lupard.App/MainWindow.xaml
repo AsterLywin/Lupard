@@ -20,10 +20,8 @@
             <DockPanel Margin="20,22">
                 <StackPanel DockPanel.Dock="Top">
                     <StackPanel Orientation="Horizontal">
-                        <Border Width="46" Height="46" CornerRadius="14"
-                                Background="{DynamicResource AccentBrush}">
-                            <TextBlock Text="L" FontSize="25" FontWeight="Bold" Foreground="White"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border Width="52" Height="52" CornerRadius="14" ClipToBounds="True">
+                            <Image Source="Assets/lupard-logo.png" Stretch="UniformToFill" />
                         </Border>
                         <StackPanel Margin="12,2,0,0">
                             <TextBlock Text="{DynamicResource AppName}" FontSize="25" FontWeight="Bold" />

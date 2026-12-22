@@ -1,0 +1,9 @@
+[package]
+name = "lupard-service"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+description = "Windows background service for Lupard"
+
+[dependencies]
+lupard-core = { path = "../lupard-core" }

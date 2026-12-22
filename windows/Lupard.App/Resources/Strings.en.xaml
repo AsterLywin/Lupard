@@ -1,0 +1,16 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="AppName">Lupard</sys:String>
+    <sys:String x:Key="Tagline">Your internet, guarded.</sys:String>
+    <sys:String x:Key="Apps">Apps</sys:String>
+    <sys:String x:Key="Dashboard">Dashboard</sys:String>
+    <sys:String x:Key="Profiles">Profiles</sys:String>
+    <sys:String x:Key="Settings">Settings</sys:String>
+    <sys:String x:Key="AddPortable">Add portable app</sys:String>
+    <sys:String x:Key="SearchApps">Search apps…</sys:String>
+    <sys:String x:Key="VpnInactive">VPN is not active</sys:String>
+    <sys:String x:Key="Allowed">Allowed</sys:String>
+    <sys:String x:Key="Blocked">Blocked</sys:String>
+    <sys:String x:Key="Limited">Limited</sys:String>
+</ResourceDictionary>

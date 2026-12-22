@@ -1,0 +1,16 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="AppName">Lupard</sys:String>
+    <sys:String x:Key="Tagline">گرگ نگهبان اینترنت تو</sys:String>
+    <sys:String x:Key="Apps">برنامه‌ها</sys:String>
+    <sys:String x:Key="Dashboard">داشبورد</sys:String>
+    <sys:String x:Key="Profiles">پروفایل‌ها</sys:String>
+    <sys:String x:Key="Settings">تنظیمات</sys:String>
+    <sys:String x:Key="AddPortable">افزودن برنامه پرتابل</sys:String>
+    <sys:String x:Key="SearchApps">جستجوی برنامه…</sys:String>
+    <sys:String x:Key="VpnInactive">VPN فعال نیست</sys:String>
+    <sys:String x:Key="Allowed">مجاز</sys:String>
+    <sys:String x:Key="Blocked">مسدود</sys:String>
+    <sys:String x:Key="Limited">محدود</sys:String>
+</ResourceDictionary>

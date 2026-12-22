@@ -2,45 +2,80 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Lupard"
-        Width="1180" Height="760"
-        MinWidth="920" MinHeight="600"
+        Width="1280" Height="800"
+        MinWidth="1040" MinHeight="640"
         FlowDirection="RightToLeft"
         AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver"
         WindowStartupLocation="CenterScreen">
-    <Grid>
+    <Grid Background="{DynamicResource BackgroundBrush}">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="230" />
+            <ColumnDefinition Width="238" />
             <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="320" />
         </Grid.ColumnDefinitions>
 
-        <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}"
-                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
-            <DockPanel Margin="20">
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="20,22">
                 <StackPanel DockPanel.Dock="Top">
-                    <TextBlock Text="{DynamicResource AppName}" FontSize="30" FontWeight="Bold" />
-                    <TextBlock Text="{DynamicResource Tagline}" Foreground="{StaticResource MutedTextBrush}"
-                               Margin="0,4,0,28" />
-                    <Button Content="{DynamicResource Apps}" HorizontalContentAlignment="Right"
-                            Padding="14,11" Margin="0,0,0,8" />
-                    <Button Content="{DynamicResource Dashboard}" HorizontalContentAlignment="Right"
-                            Padding="14,11" Margin="0,0,0,8" />
-                    <Button Content="{DynamicResource Profiles}" HorizontalContentAlignment="Right"
-                            Padding="14,11" Margin="0,0,0,8" />
-                    <Button Content="{DynamicResource Settings}" HorizontalContentAlignment="Right"
-                            Padding="14,11" />
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="46" Height="46" CornerRadius="14"
+                                Background="{DynamicResource AccentBrush}">
+                            <TextBlock Text="L" FontSize="25" FontWeight="Bold" Foreground="White"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Margin="12,2,0,0">
+                            <TextBlock Text="{DynamicResource AppName}" FontSize="25" FontWeight="Bold" />
+                            <TextBlock Text="{DynamicResource Tagline}" FontSize="11"
+                                       Foreground="{DynamicResource MutedTextBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Margin="0,34,0,0">
+                        <Button x:Name="NavApps" Content="{DynamicResource Apps}"
+                                Style="{StaticResource NavButton}" Tag="Selected" Margin="0,0,0,6" />
+                        <Button Content="{DynamicResource Dashboard}"
+                                Style="{StaticResource NavButton}" Margin="0,0,0,6" />
+                        <Button Content="{DynamicResource Profiles}"
+                                Style="{StaticResource NavButton}" Margin="0,0,0,6" />
+                        <Button Content="{DynamicResource Settings}"
+                                Style="{StaticResource NavButton}" />
+                    </StackPanel>
+
+                    <TextBlock Text="تم" Margin="4,30,0,10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource MutedTextBrush}" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Cinema" Style="{StaticResource ChipButton}"
+                                Tag="Selected" x:Name="ThemeCinema"
+                                Click="OnThemeCinema" Margin="0,0,6,0" />
+                        <Button Content="Arcade" Style="{StaticResource ChipButton}"
+                                x:Name="ThemeArcade" Click="OnThemeArcade" Margin="0,0,6,0" />
+                        <Button Content="Navy" Style="{StaticResource ChipButton}"
+                                x:Name="ThemeNavy" Click="OnThemeNavy" />
+                    </StackPanel>
                 </StackPanel>
+
                 <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Text="{DynamicResource VpnInactive}" FontWeight="SemiBold" />
-                        <TextBlock Text="TUN / Proxy" Foreground="{StaticResource MutedTextBrush}"
-                                   Margin="0,4,0,0" />
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="9" Height="9" Fill="{DynamicResource WarningBrush}"
+                                     VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource VpnInactive}" FontWeight="SemiBold"
+                                       Margin="8,0,0,0" />
+                        </StackPanel>
+                        <TextBlock Text="TUN / Proxy" Foreground="{DynamicResource MutedTextBrush}"
+                                   Margin="17,5,0,0" FontSize="12" />
                     </StackPanel>
                 </Border>
             </DockPanel>
         </Border>
 
-        <Grid Grid.Column="1" Margin="28">
+        <!-- Main -->
+        <Grid Grid.Column="1" Margin="26,24,18,24">
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
@@ -48,38 +83,112 @@
 
             <DockPanel Grid.Row="0">
                 <StackPanel>
-                    <TextBlock Text="{DynamicResource Apps}" FontSize="28" FontWeight="Bold" />
-                    <TextBlock Text="Windows" Foreground="{StaticResource MutedTextBrush}" Margin="0,4,0,0" />
+                    <TextBlock Text="{DynamicResource Apps}" FontSize="29" FontWeight="Bold" />
+                    <TextBlock x:Name="SubtitleText" Text="Windows"
+                               Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0" />
                 </StackPanel>
                 <Button DockPanel.Dock="Left" Content="{DynamicResource AddPortable}"
                         Style="{StaticResource PrimaryButton}" VerticalAlignment="Center"
                         Click="OnAddPortable" />
             </DockPanel>
 
-            <TextBox x:Name="SearchBox" Grid.Row="1" Margin="0,22,0,16" Padding="14,11"
+            <Grid Grid.Row="1" Margin="0,22,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource TodayUsage}"
+                                   Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
+                        <TextBlock Text="0 MB" FontSize="23" FontWeight="Bold" Margin="0,5,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource ActiveApps}"
+                                   Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
+                        <TextBlock x:Name="ActiveCountText" Text="0" FontSize="23"
+                                   FontWeight="Bold" Margin="0,5,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="4" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource Protection}"
+                                   Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
+                        <TextBlock Text="{DynamicResource Ready}" FontSize="23" FontWeight="Bold"
+                                   Foreground="{DynamicResource SuccessBrush}" Margin="0,5,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <TextBox x:Name="SearchBox" Grid.Row="2" Margin="0,18,0,14"
+                     Style="{StaticResource SearchBox}"
                      TextChanged="OnSearchChanged"
-                     Background="{StaticResource SurfaceBrush}"
-                     Foreground="{StaticResource TextBrush}"
-                     BorderBrush="{StaticResource BorderBrush}"
                      ToolTip="{DynamicResource SearchApps}" />
 
-            <ListBox Grid.Row="2" x:Name="AppsList"
-                     Background="Transparent" BorderThickness="0"
-                     HorizontalContentAlignment="Stretch"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+            <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,0,0,14">
+                <Button x:Name="FilterAll" Content="{DynamicResource All}"
+                        Style="{StaticResource ChipButton}" Tag="Selected"
+                        Click="OnFilterAll" Margin="0,0,8,0" />
+                <Button x:Name="FilterRunning" Content="{DynamicResource Running}"
+                        Style="{StaticResource ChipButton}" Click="OnFilterRunning" Margin="0,0,8,0" />
+                <Button x:Name="FilterPortable" Content="{DynamicResource Portable}"
+                        Style="{StaticResource ChipButton}" Click="OnFilterPortable" Margin="0,0,8,0" />
+                <Button x:Name="FilterSystem" Content="{DynamicResource System}"
+                        Style="{StaticResource ChipButton}" Click="OnFilterSystem" />
+            </StackPanel>
+
+            <Grid Grid.Row="4">
+                <ListBox x:Name="AppsList" Background="Transparent" BorderThickness="0"
+                         HorizontalContentAlignment="Stretch"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         SelectionChanged="OnAppSelected">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="Margin" Value="0,0,0,9" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Root" CornerRadius="16"
+                                                Background="{DynamicResource SurfaceBrush}"
+                                                BorderBrush="{DynamicResource BorderBrush}"
+                                                BorderThickness="1" Padding="14,12">
+                                            <ContentPresenter />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Root" Property="Background"
+                                                        Value="{DynamicResource SurfaceRaisedBrush}" />
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Root" Property="BorderBrush"
+                                                        Value="{DynamicResource AccentBrush}" />
+                                                <Setter TargetName="Root" Property="Background"
+                                                        Value="{DynamicResource SurfaceRaisedBrush}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="56" />
+                                    <ColumnDefinition Width="54" />
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="150" />
-                                    <ColumnDefinition Width="150" />
-                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="128" />
+                                    <ColumnDefinition Width="92" />
+                                    <ColumnDefinition Width="84" />
                                 </Grid.ColumnDefinitions>
-                                <Border Width="44" Height="44" CornerRadius="12"
-                                        Background="{StaticResource SurfaceRaisedBrush}">
+                                <Border Width="44" Height="44" CornerRadius="13"
+                                        Background="{DynamicResource SurfaceRaisedBrush}">
                                     <Grid>
                                         <TextBlock Text="{Binding Initial}" FontSize="18" FontWeight="Bold"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -87,26 +196,93 @@
                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Grid>
                                 </Border>
-                                <StackPanel Grid.Column="1" Margin="12,0">
-                                    <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" />
-                                    <TextBlock Text="{Binding SourceLabel}"
-                                               Foreground="{StaticResource MutedTextBrush}" />
+                                <StackPanel Grid.Column="1" Margin="12,1,8,0">
+                                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding SourceLabel}" FontSize="12"
+                                               Foreground="{DynamicResource MutedTextBrush}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding RunningLabel}" FontSize="11"
+                                               Foreground="{DynamicResource MutedTextBrush}" />
                                 </StackPanel>
-                                <StackPanel Grid.Column="2">
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding DownloadSpeed}" FontWeight="SemiBold" />
-                                    <TextBlock Text="{Binding UploadSpeed}"
-                                               Foreground="{StaticResource MutedTextBrush}" />
+                                    <TextBlock Text="{Binding UploadSpeed}" FontSize="12"
+                                               Foreground="{DynamicResource MutedTextBrush}" />
                                 </StackPanel>
                                 <TextBlock Grid.Column="3" Text="{Binding UsageToday}"
                                            VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="4" Text="{Binding Status}"
-                                           Foreground="{StaticResource SuccessBrush}"
-                                           FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <Border Grid.Column="4" CornerRadius="999" Padding="10,5"
+                                        Background="{DynamicResource SurfaceRaisedBrush}"
+                                        VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock Text="{Binding Status}" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource SuccessBrush}" />
+                                </Border>
                             </Grid>
-                        </Border>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock x:Name="EmptyText" Text="{DynamicResource LoadingApps}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Foreground="{DynamicResource MutedTextBrush}" FontSize="16" />
+            </Grid>
         </Grid>
+
+        <!-- Detail panel -->
+        <Border Grid.Column="2" Background="{DynamicResource SidebarBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1,0,0,0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="22">
+                    <TextBlock Text="{DynamicResource SelectApp}" x:Name="DetailTitle"
+                               FontSize="21" FontWeight="Bold" TextWrapping="Wrap" />
+                    <TextBlock x:Name="DetailPath" Text="{DynamicResource DropHint}"
+                               Foreground="{DynamicResource MutedTextBrush}" FontSize="12"
+                               TextWrapping="Wrap" Margin="0,7,0,22" />
+
+                    <TextBlock Text="{DynamicResource Access}" FontWeight="SemiBold" Margin="0,0,0,10" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" x:Name="AccessAllow" Content="{DynamicResource Allowed}"
+                                Style="{StaticResource ChipButton}" Click="OnAccessAllow" />
+                        <Button Grid.Column="2" x:Name="AccessAsk" Content="{DynamicResource Ask}"
+                                Style="{StaticResource ChipButton}" Click="OnAccessAsk" />
+                        <Button Grid.Column="4" x:Name="AccessBlock" Content="{DynamicResource Blocked}"
+                                Style="{StaticResource ChipButton}" Click="OnAccessBlock" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Card}" Margin="0,22,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource SpeedLimit}" FontWeight="SemiBold" />
+                            <DockPanel Margin="0,14,0,0">
+                                <TextBlock Text="{DynamicResource Download}"
+                                           Foreground="{DynamicResource MutedTextBrush}" />
+                                <TextBlock x:Name="DownloadLimitText" Text="{DynamicResource NoLimit}"
+                                           DockPanel.Dock="Left" FontWeight="SemiBold" />
+                            </DockPanel>
+                            <DockPanel Margin="0,10,0,0">
+                                <TextBlock Text="{DynamicResource Upload}"
+                                           Foreground="{DynamicResource MutedTextBrush}" />
+                                <TextBlock x:Name="UploadLimitText" Text="{DynamicResource NoLimit}"
+                                           DockPanel.Dock="Left" FontWeight="SemiBold" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource DataQuota}" FontWeight="SemiBold" />
+                            <TextBlock x:Name="QuotaText" Text="{DynamicResource NoLimit}"
+                                       Foreground="{DynamicResource MutedTextBrush}" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
     </Grid>
 </Window>

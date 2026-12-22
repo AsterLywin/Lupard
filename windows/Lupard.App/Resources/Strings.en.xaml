@@ -13,4 +13,23 @@
     <sys:String x:Key="Allowed">Allowed</sys:String>
     <sys:String x:Key="Blocked">Blocked</sys:String>
     <sys:String x:Key="Limited">Limited</sys:String>
+    <sys:String x:Key="All">All</sys:String>
+    <sys:String x:Key="Running">Running</sys:String>
+    <sys:String x:Key="Portable">Portable</sys:String>
+    <sys:String x:Key="System">System</sys:String>
+    <sys:String x:Key="TodayUsage">Usage today</sys:String>
+    <sys:String x:Key="ActiveApps">Active apps</sys:String>
+    <sys:String x:Key="Protection">Protection</sys:String>
+    <sys:String x:Key="Ready">Ready</sys:String>
+    <sys:String x:Key="SelectApp">Select an app</sys:String>
+    <sys:String x:Key="Access">Internet access</sys:String>
+    <sys:String x:Key="Ask">Ask</sys:String>
+    <sys:String x:Key="SpeedLimit">Speed limit</sys:String>
+    <sys:String x:Key="DataQuota">Data quota</sys:String>
+    <sys:String x:Key="Download">Download</sys:String>
+    <sys:String x:Key="Upload">Upload</sys:String>
+    <sys:String x:Key="NoLimit">No limit</sys:String>
+    <sys:String x:Key="LoadingApps">Reading apps…</sys:String>
+    <sys:String x:Key="NoApps">No apps found</sys:String>
+    <sys:String x:Key="DropHint">Drop a portable app here</sys:String>
 </ResourceDictionary>

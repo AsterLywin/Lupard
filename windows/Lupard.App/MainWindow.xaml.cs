@@ -14,9 +14,14 @@ namespace Lupard.App;
 
 public partial class MainWindow : Window
 {
+    private enum AppFilter { All, Running, Portable, System }
+
     private readonly InstalledAppDiscovery _discovery = new();
     private readonly ObservableCollection<AppItem> _visibleApps = new();
     private List<AppItem> _allApps = new();
+    private AppFilter _filter = AppFilter.All;
+    private AppItem? _selectedApp;
+    private ResourceDictionary? _themeColors;
 
     public MainWindow()
     {
@@ -29,13 +34,22 @@ public partial class MainWindow : Window
     {
         IReadOnlyList<AppItem> apps = await Task.Run(() => _discovery.Discover());
         _allApps = apps.ToList();
+        ActiveCountText.Text = _allApps.Count(app => app.IsRunning).ToString();
+        SubtitleText.Text = $"{_allApps.Count} برنامه · Windows";
         ApplyFilter();
     }
 
     private void ApplyFilter()
     {
         string query = SearchBox.Text.Trim();
-        IEnumerable<AppItem> filtered = _allApps;
+        IEnumerable<AppItem> filtered = _filter switch
+        {
+            AppFilter.Running => _allApps.Where(app => app.IsRunning),
+            AppFilter.Portable => _allApps.Where(app => app.Source == AppSource.Portable),
+            AppFilter.System => _allApps.Where(app => app.Source == AppSource.System),
+            _ => _allApps.Where(app => app.Source != AppSource.System),
+        };
+
         if (query.Length > 0)
         {
             filtered = filtered.Where(app =>
@@ -49,9 +63,90 @@ public partial class MainWindow : Window
         {
             _visibleApps.Add(app);
         }
+
+        EmptyText.Visibility = _visibleApps.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (_allApps.Count > 0 && _visibleApps.Count == 0)
+        {
+            EmptyText.Text = "برنامه‌ای پیدا نشد";
+        }
     }
 
+    private void SetFilter(AppFilter filter)
+    {
+        _filter = filter;
+        FilterAll.Tag = filter == AppFilter.All ? "Selected" : null;
+        FilterRunning.Tag = filter == AppFilter.Running ? "Selected" : null;
+        FilterPortable.Tag = filter == AppFilter.Portable ? "Selected" : null;
+        FilterSystem.Tag = filter == AppFilter.System ? "Selected" : null;
+        ApplyFilter();
+    }
+
+    private void OnFilterAll(object sender, RoutedEventArgs e) => SetFilter(AppFilter.All);
+    private void OnFilterRunning(object sender, RoutedEventArgs e) => SetFilter(AppFilter.Running);
+    private void OnFilterPortable(object sender, RoutedEventArgs e) => SetFilter(AppFilter.Portable);
+    private void OnFilterSystem(object sender, RoutedEventArgs e) => SetFilter(AppFilter.System);
     private void OnSearchChanged(object sender, TextChangedEventArgs e) => ApplyFilter();
+
+    private void OnAppSelected(object sender, SelectionChangedEventArgs e)
+    {
+        _selectedApp = AppsList.SelectedItem as AppItem;
+        if (_selectedApp is null)
+        {
+            return;
+        }
+
+        DetailTitle.Text = _selectedApp.Name;
+        DetailPath.Text = _selectedApp.ExecutablePath;
+        DownloadLimitText.Text = _selectedApp.DownloadLimit;
+        UploadLimitText.Text = _selectedApp.UploadLimit;
+        QuotaText.Text = _selectedApp.Quota;
+        RefreshAccessButtons();
+    }
+
+    private void SetAccess(AppAccess access)
+    {
+        if (_selectedApp is null)
+        {
+            return;
+        }
+
+        _selectedApp.Access = access;
+        RefreshAccessButtons();
+    }
+
+    private void RefreshAccessButtons()
+    {
+        AccessAllow.Tag = _selectedApp?.Access == AppAccess.Allow ? "Selected" : null;
+        AccessAsk.Tag = _selectedApp?.Access == AppAccess.Ask ? "Selected" : null;
+        AccessBlock.Tag = _selectedApp?.Access == AppAccess.Block ? "Selected" : null;
+    }
+
+    private void OnAccessAllow(object sender, RoutedEventArgs e) => SetAccess(AppAccess.Allow);
+    private void OnAccessAsk(object sender, RoutedEventArgs e) => SetAccess(AppAccess.Ask);
+    private void OnAccessBlock(object sender, RoutedEventArgs e) => SetAccess(AppAccess.Block);
+
+    private void ApplyTheme(string fileName, Button selected)
+    {
+        var dictionary = new ResourceDictionary
+        {
+            Source = new Uri($"Themes/{fileName}", UriKind.Relative),
+        };
+
+        // Keep the base styles and overlay only the palette colors.
+        if (_themeColors is not null)
+        {
+            Application.Current.Resources.MergedDictionaries.Remove(_themeColors);
+        }
+        _themeColors = dictionary;
+        Application.Current.Resources.MergedDictionaries.Add(dictionary);
+        ThemeCinema.Tag = selected == ThemeCinema ? "Selected" : null;
+        ThemeArcade.Tag = selected == ThemeArcade ? "Selected" : null;
+        ThemeNavy.Tag = selected == ThemeNavy ? "Selected" : null;
+    }
+
+    private void OnThemeCinema(object sender, RoutedEventArgs e) => ApplyTheme("Cinema.xaml", ThemeCinema);
+    private void OnThemeArcade(object sender, RoutedEventArgs e) => ApplyTheme("Arcade.xaml", ThemeArcade);
+    private void OnThemeNavy(object sender, RoutedEventArgs e) => ApplyTheme("NavyRed.xaml", ThemeNavy);
 
     private void OnAddPortable(object sender, RoutedEventArgs e)
     {
@@ -108,7 +203,7 @@ public partial class MainWindow : Window
             }
         }
 
-        ApplyFilter();
+        SetFilter(AppFilter.Portable);
     }
 
     private void AddPortable(string exePath)

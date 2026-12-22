@@ -13,4 +13,23 @@
     <sys:String x:Key="Allowed">مجاز</sys:String>
     <sys:String x:Key="Blocked">مسدود</sys:String>
     <sys:String x:Key="Limited">محدود</sys:String>
+    <sys:String x:Key="All">همه</sys:String>
+    <sys:String x:Key="Running">در حال اجرا</sys:String>
+    <sys:String x:Key="Portable">پرتابل</sys:String>
+    <sys:String x:Key="System">سیستم</sys:String>
+    <sys:String x:Key="TodayUsage">مصرف امروز</sys:String>
+    <sys:String x:Key="ActiveApps">برنامه فعال</sys:String>
+    <sys:String x:Key="Protection">وضعیت حفاظت</sys:String>
+    <sys:String x:Key="Ready">آماده</sys:String>
+    <sys:String x:Key="SelectApp">یک برنامه را انتخاب کن</sys:String>
+    <sys:String x:Key="Access">دسترسی اینترنت</sys:String>
+    <sys:String x:Key="Ask">پرسش</sys:String>
+    <sys:String x:Key="SpeedLimit">سقف سرعت</sys:String>
+    <sys:String x:Key="DataQuota">سقف حجم</sys:String>
+    <sys:String x:Key="Download">دانلود</sys:String>
+    <sys:String x:Key="Upload">آپلود</sys:String>
+    <sys:String x:Key="NoLimit">بدون محدودیت</sys:String>
+    <sys:String x:Key="LoadingApps">در حال خواندن برنامه‌ها…</sys:String>
+    <sys:String x:Key="NoApps">برنامه‌ای پیدا نشد</sys:String>
+    <sys:String x:Key="DropHint">برنامه پرتابل را اینجا رها کن</sys:String>
 </ResourceDictionary>

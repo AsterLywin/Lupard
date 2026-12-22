@@ -36,4 +36,8 @@
     <sys:String x:Key="VpnActive">VPN active</sys:String>
     <sys:String x:Key="VpnProxy">Proxy active</sys:String>
     <sys:String x:Key="AskPrompt">This app wants to use the internet. Allow it?\n{0}</sys:String>
+    <sys:String x:Key="ProfileNormal">Normal</sys:String>
+    <sys:String x:Key="ProfileGaming">Gaming</sys:String>
+    <sys:String x:Key="ProfileDownload">Download</sys:String>
+    <sys:String x:Key="ProfileFocus">Focus</sys:String>
 </ResourceDictionary>

@@ -16,11 +16,12 @@ pub struct Engine<F: Firewall> {
     firewall: F,
     rules: HashMap<String, RuleDto>,
     stats: Vec<AppStatsDto>,
+    profile: String,
 }
 
 impl<F: Firewall> Engine<F> {
     pub fn new(firewall: F) -> Self {
-        Self { firewall, rules: HashMap::new(), stats: Vec::new() }
+        Self { firewall, rules: HashMap::new(), stats: Vec::new(), profile: "normal".into() }
     }
 
     pub fn set_stats(&mut self, stats: Vec<AppStatsDto>) {
@@ -56,6 +57,16 @@ impl<F: Firewall> Engine<F> {
             }
             Request::ListRules => Response::Rules { rules: self.rule_list() },
             Request::Stats => Response::Stats { apps: self.stats.clone() },
+            Request::SetProfile { name } => {
+                let mut profiles = crate::storage::load_profiles();
+                profiles.insert(self.profile.clone(), self.rule_list());
+                self.profile = name.clone();
+                let rules = profiles.get(&name).cloned().unwrap_or_default();
+                crate::storage::save_profiles(&profiles);
+                self.rules.clear();
+                self.restore(rules);
+                Response::Ok
+            }
             Request::PendingAsk => Response::Pending {
                 apps: self.rule_list().into_iter()
                     .filter(|r| r.access == Access::Ask)

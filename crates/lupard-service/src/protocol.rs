@@ -28,6 +28,7 @@ pub enum Request {
     EmergencyStop,
     VpnStatus,
     PendingAsk,
+    SetProfile { name: String },
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]

@@ -36,4 +36,8 @@
     <sys:String x:Key="VpnActive">VPN فعال است</sys:String>
     <sys:String x:Key="VpnProxy">پروکسی فعال است</sys:String>
     <sys:String x:Key="AskPrompt">برنامه زیر می‌خواهد به اینترنت وصل شود. اجازه می‌دهی؟\n{0}</sys:String>
+    <sys:String x:Key="ProfileNormal">عادی</sys:String>
+    <sys:String x:Key="ProfileGaming">گیمینگ</sys:String>
+    <sys:String x:Key="ProfileDownload">دانلود</sys:String>
+    <sys:String x:Key="ProfileFocus">تمرکز</sys:String>
 </ResourceDictionary>

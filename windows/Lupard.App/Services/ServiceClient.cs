@@ -65,6 +65,33 @@ public sealed class ServiceClient
         return result;
     }
 
+    public Task<bool> SetProfileAsync(string name) =>
+        SendAsync("{\"command\":\"set_profile\",\"name\":\"" + name + "\"}");
+
+    public async Task<(ulong totalBytes, string topApp)> GetDashboardAsync()
+    {
+        try
+        {
+            using var pipe = new NamedPipeClientStream(".", "LupardService", PipeDirection.InOut);
+            await pipe.ConnectAsync(800);
+            byte[] payload = Encoding.UTF8.GetBytes("{\"command\":\"stats\"}");
+            await pipe.WriteAsync(payload, 0, payload.Length);
+            byte[] buffer = new byte[262144];
+            int read = await pipe.ReadAsync(buffer, 0, buffer.Length);
+            string response = Encoding.UTF8.GetString(buffer, 0, read);
+            ulong total = 0; ulong best = 0; string top = "";
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(
+                response, "\"executable_path\":\"([^\"]+)\"[^}]*\"usage_today_bytes\":(\d+)"))
+            {
+                ulong usage = ulong.Parse(m.Groups[2].Value);
+                total += usage;
+                if (usage > best) { best = usage; top = m.Groups[1].Value; }
+            }
+            return (total, top);
+        }
+        catch { return (0, ""); }
+    }
+
     public Task<bool> PingAsync() => SendAsync("{\"command\":\"ping\"}");
 
     private static async Task<bool> SendAsync(string json)

@@ -181,6 +181,27 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void RefreshDashboard()
+    {
+        var (total, top) = await _service.GetDashboardAsync();
+        TodayUsageText.Text = total >= 1024UL * 1024 * 1024
+            ? $"{total / 1024.0 / 1024 / 1024:0.##} GB"
+            : $"{total / 1024.0 / 1024:0.#} MB";
+        if (!string.IsNullOrEmpty(top))
+            SubtitleText.Text = System.IO.Path.GetFileName(top.Replace("\\\\", "\\"));
+    }
+
+    private void SetProfile(string name, Button selected)
+    {
+        foreach (var b in new[] { ProfileNormalBtn, ProfileGamingBtn, ProfileDownloadBtn, ProfileFocusBtn })
+            b.Tag = b == selected ? "Selected" : null;
+        _ = _service.SetProfileAsync(name);
+    }
+    private void OnProfileNormal(object sender, RoutedEventArgs e) => SetProfile("normal", ProfileNormalBtn);
+    private void OnProfileGaming(object sender, RoutedEventArgs e) => SetProfile("gaming", ProfileGamingBtn);
+    private void OnProfileDownload(object sender, RoutedEventArgs e) => SetProfile("download", ProfileDownloadBtn);
+    private void OnProfileFocus(object sender, RoutedEventArgs e) => SetProfile("focus", ProfileFocusBtn);
+
     private void OnAccessAllow(object sender, RoutedEventArgs e) => SetAccess(AppAccess.Allow);
     private void OnAccessAsk(object sender, RoutedEventArgs e) => SetAccess(AppAccess.Ask);
     private void OnAccessBlock(object sender, RoutedEventArgs e) => SetAccess(AppAccess.Block);

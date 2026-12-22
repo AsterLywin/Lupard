@@ -86,3 +86,17 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir);
     }
 }
+
+
+pub fn load_profiles() -> HashMap<String, Vec<RuleDto>> {
+    std::fs::read(data_dir().join("profiles.json"))
+        .ok()
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default()
+}
+
+pub fn save_profiles(profiles: &HashMap<String, Vec<RuleDto>>) {
+    if let Ok(bytes) = serde_json::to_vec_pretty(profiles) {
+        let _ = write_atomic(&data_dir().join("profiles.json"), &bytes);
+    }
+}

@@ -41,6 +41,19 @@
                                 Style="{StaticResource NavButton}" />
                     </StackPanel>
 
+                    <TextBlock Text="{DynamicResource Profiles}" Margin="4,30,0,10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource MutedTextBrush}" />
+                    <WrapPanel>
+                        <Button Content="{DynamicResource ProfileNormal}" Style="{StaticResource ChipButton}"
+                                Tag="Selected" x:Name="ProfileNormalBtn" Click="OnProfileNormal" Margin="0,0,6,6" />
+                        <Button Content="{DynamicResource ProfileGaming}" Style="{StaticResource ChipButton}"
+                                x:Name="ProfileGamingBtn" Click="OnProfileGaming" Margin="0,0,6,6" />
+                        <Button Content="{DynamicResource ProfileDownload}" Style="{StaticResource ChipButton}"
+                                x:Name="ProfileDownloadBtn" Click="OnProfileDownload" Margin="0,0,6,6" />
+                        <Button Content="{DynamicResource ProfileFocus}" Style="{StaticResource ChipButton}"
+                                x:Name="ProfileFocusBtn" Click="OnProfileFocus" Margin="0,0,6,6" />
+                    </WrapPanel>
+
                     <TextBlock Text="تم" Margin="4,30,0,10" FontWeight="SemiBold"
                                Foreground="{DynamicResource MutedTextBrush}" />
                     <StackPanel Orientation="Horizontal">
@@ -102,7 +115,7 @@
                     <StackPanel>
                         <TextBlock Text="{DynamicResource TodayUsage}"
                                    Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
-                        <TextBlock Text="0 MB" FontSize="23" FontWeight="Bold" Margin="0,5,0,0" />
+                        <TextBlock x:Name="TodayUsageText" Text="0 MB" FontSize="23" FontWeight="Bold" Margin="0,5,0,0" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="2" Style="{StaticResource Card}">

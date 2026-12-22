@@ -99,6 +99,16 @@ pub fn run() -> Result<(), String> {
                 engine.set_stats(stats);
             }
             let response = match serde_json::from_slice::<Request>(&buffer[..read as usize]) {
+                Ok(Request::VpnStatus) => {
+                    let status = crate::windows_engine::vpn_status();
+                    let mode = match status.mode {
+                        crate::vpn::VpnMode::None => "none",
+                        crate::vpn::VpnMode::Tun => "tun",
+                        crate::vpn::VpnMode::ProxyClient => "proxy",
+                        crate::vpn::VpnMode::Mesh => "mesh",
+                    };
+                    Response::Vpn { mode: mode.into(), name: status.name }
+                }
                 Ok(request) => {
                     let response = engine.handle(request);
                     crate::windows_windivert::sync_limits(&engine.rules());

@@ -26,6 +26,7 @@ pub enum Request {
     ListRules,
     Stats,
     EmergencyStop,
+    VpnStatus,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
@@ -47,6 +48,7 @@ pub enum Response {
     Rules { rules: Vec<RuleDto> },
     Stats { apps: Vec<AppStatsDto> },
     Error { message: String },
+    Vpn { mode: String, name: String },
 }
 
 pub fn normalize_path(path: &str) -> String {

@@ -26,6 +26,25 @@ public sealed class ServiceClient
         return await SendAsync(json);
     }
 
+    public async Task<string> GetVpnModeAsync()
+    {
+        try
+        {
+            using var pipe = new NamedPipeClientStream(".", "LupardService", PipeDirection.InOut);
+            await pipe.ConnectAsync(800);
+            byte[] payload = Encoding.UTF8.GetBytes("{\"command\":\"vpn_status\"}");
+            await pipe.WriteAsync(payload, 0, payload.Length);
+            byte[] buffer = new byte[65536];
+            int read = await pipe.ReadAsync(buffer, 0, buffer.Length);
+            string response = Encoding.UTF8.GetString(buffer, 0, read);
+            if (response.Contains("\"mode\":\"tun\"")) return "tun";
+            if (response.Contains("\"mode\":\"proxy\"")) return "proxy";
+            if (response.Contains("\"mode\":\"mesh\"")) return "mesh";
+            return "none";
+        }
+        catch { return "none"; }
+    }
+
     public Task<bool> PingAsync() => SendAsync("{\"command\":\"ping\"}");
 
     private static async Task<bool> SendAsync(string json)

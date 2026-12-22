@@ -59,7 +59,7 @@
                         <StackPanel Orientation="Horizontal">
                             <Ellipse Width="9" Height="9" Fill="{DynamicResource WarningBrush}"
                                      VerticalAlignment="Center" />
-                            <TextBlock Text="{DynamicResource VpnInactive}" FontWeight="SemiBold"
+                            <TextBlock x:Name="VpnStatusText" Text="{DynamicResource VpnInactive}" FontWeight="SemiBold"
                                        Margin="8,0,0,0" />
                         </StackPanel>
                         <TextBlock Text="TUN / Proxy" Foreground="{DynamicResource MutedTextBrush}"

@@ -292,3 +292,30 @@ pub fn flow_owners() -> HashMap<crate::packet::FlowKey, String> {
     }
     owners
 }
+
+pub fn adapter_descriptions() -> Vec<String> {
+    use windows_sys::Win32::NetworkManagement::IpHelper::{GetAdaptersInfo, IP_ADAPTER_INFO};
+    let mut descriptions = Vec::new();
+    unsafe {
+        let mut size = 0u32;
+        GetAdaptersInfo(null_mut(), &mut size);
+        if size == 0 { return descriptions; }
+        let mut buffer = vec![0u8; size as usize];
+        if GetAdaptersInfo(buffer.as_mut_ptr() as *mut IP_ADAPTER_INFO, &mut size) != 0 {
+            return descriptions;
+        }
+        let mut current = buffer.as_ptr() as *const IP_ADAPTER_INFO;
+        while !current.is_null() {
+            let info = &*current;
+            let bytes: Vec<u8> = info.Description.iter().map(|c| *c as u8).take_while(|c| *c != 0).collect();
+            descriptions.push(String::from_utf8_lossy(&bytes).into_owned());
+            current = info.Next;
+        }
+    }
+    descriptions
+}
+
+pub fn vpn_status() -> crate::vpn::VpnStatus {
+    let processes: Vec<String> = collect_stats().into_iter().map(|a| a.executable_path).collect();
+    crate::vpn::classify(&adapter_descriptions(), &processes)
+}

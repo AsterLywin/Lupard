@@ -56,6 +56,7 @@ impl<F: Firewall> Engine<F> {
             }
             Request::ListRules => Response::Rules { rules: self.rule_list() },
             Request::Stats => Response::Stats { apps: self.stats.clone() },
+            Request::VpnStatus => Response::Vpn { mode: "none".into(), name: String::new() },
             Request::EmergencyStop => {
                 self.rules.clear();
                 match self.firewall.clear() {

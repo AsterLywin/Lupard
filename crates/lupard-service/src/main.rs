@@ -2,6 +2,7 @@ mod engine;
 mod packet;
 mod shaper;
 mod storage;
+mod vpn;
 mod protocol;
 
 #[cfg(windows)]

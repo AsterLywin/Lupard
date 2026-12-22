@@ -139,6 +139,29 @@ public partial class MainWindow : Window
         _ = _service.SetAccessAsync(_selectedApp);
     }
 
+    private async void RefreshVpn()
+    {
+        string mode = await _service.GetVpnModeAsync();
+        // System proxy is per-user, so the UI checks it directly.
+        if (mode == "none")
+        {
+            try
+            {
+                using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
+                    @"Software\Microsoft\Windows\CurrentVersion\Internet Settings");
+                if (key?.GetValue("ProxyEnable") is int enabled && enabled != 0)
+                    mode = "proxy";
+            }
+            catch { }
+        }
+        VpnStatusText.Text = mode switch
+        {
+            "tun" or "mesh" => (string)FindResource("VpnActive"),
+            "proxy" => (string)FindResource("VpnProxy"),
+            _ => (string)FindResource("VpnInactive"),
+        };
+    }
+
     private void OnAccessAllow(object sender, RoutedEventArgs e) => SetAccess(AppAccess.Allow);
     private void OnAccessAsk(object sender, RoutedEventArgs e) => SetAccess(AppAccess.Ask);
     private void OnAccessBlock(object sender, RoutedEventArgs e) => SetAccess(AppAccess.Block);

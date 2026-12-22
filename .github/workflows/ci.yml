@@ -20,4 +20,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --workspace
+      - run: cargo build --release -p lupard-service
       - run: dotnet build windows/Lupard.App/Lupard.App.csproj --configuration Release

@@ -81,7 +81,7 @@ public sealed class ServiceClient
             string response = Encoding.UTF8.GetString(buffer, 0, read);
             ulong total = 0; ulong best = 0; string top = "";
             foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(
-                response, @"\"executable_path\":\"([^\"]+)\"[^}]*\"usage_today_bytes\":(\d+)"))
+                response, "\u0022executable_path\u0022:\u0022([^\u0022]+)\u0022[^}]*\u0022usage_today_bytes\u0022:(\\d+)"))
             {
                 ulong usage = ulong.Parse(m.Groups[2].Value);
                 total += usage;

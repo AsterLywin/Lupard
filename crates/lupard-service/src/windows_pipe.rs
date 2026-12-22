@@ -84,9 +84,13 @@ pub fn run() -> Result<(), String> {
         if ok != 0 && read > 0 {
             {
                 unsafe {
-                    let mut now: windows_sys::Win32::System::Time::SYSTEMTIME = std::mem::zeroed();
-                    windows_sys::Win32::System::Time::GetLocalTime(&mut now);
-                    engine.apply_schedule(now.wHour * 60 + now.wMinute, now.wDayOfWeek as u8);
+                    #[repr(C)]
+                    struct SystemTime { year: u16, month: u16, day_of_week: u16, day: u16,
+                                        hour: u16, minute: u16, second: u16, millis: u16 }
+                    extern "system" { fn GetLocalTime(time: *mut SystemTime); }
+                    let mut now: SystemTime = std::mem::zeroed();
+                    GetLocalTime(&mut now);
+                    engine.apply_schedule(now.hour * 60 + now.minute, now.day_of_week as u8);
                 }
                 let rates = crate::windows_windivert::shaper().lock().unwrap().take_rates();
                 let totals: std::collections::HashMap<String, u64> =

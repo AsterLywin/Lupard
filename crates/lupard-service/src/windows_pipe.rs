@@ -71,7 +71,7 @@ pub fn run() -> Result<(), String> {
         let ok = unsafe {
             ReadFile(
                 pipe,
-                buffer.as_mut_ptr() as *mut c_void,
+                buffer.as_mut_ptr(),
                 buffer.len() as u32,
                 &mut read,
                 null_mut(),
@@ -89,7 +89,7 @@ pub fn run() -> Result<(), String> {
                 unsafe {
                     WriteFile(
                         pipe,
-                        payload.as_ptr() as *const c_void,
+                        payload.as_ptr(),
                         payload.len() as u32,
                         &mut written,
                         null_mut(),

@@ -5,7 +5,7 @@ use std::ffi::c_void;
 use std::mem::zeroed;
 use std::ptr::{null, null_mut};
 use windows_sys::core::GUID;
-use windows_sys::Win32::Foundation::{CloseHandle, FWP_E_ALREADY_EXISTS, HANDLE, INVALID_HANDLE_VALUE};
+use windows_sys::Win32::Foundation::{CloseHandle, FWP_E_ALREADY_EXISTS as u32, HANDLE, INVALID_HANDLE_VALUE};
 use windows_sys::Win32::NetworkManagement::IpHelper::{
     GetExtendedTcpTable, GetExtendedUdpTable, MIB_TCPROW_OWNER_PID, MIB_TCPTABLE_OWNER_PID,
     MIB_UDPROW_OWNER_PID, MIB_UDPTABLE_OWNER_PID, TCP_TABLE_OWNER_PID_ALL, UDP_TABLE_OWNER_PID,
@@ -49,7 +49,7 @@ impl WfpFirewall {
             provider.providerKey = PROVIDER_KEY;
             provider.displayData.name = name.as_mut_ptr();
             let code = FwpmProviderAdd0(engine, &provider, null_mut());
-            if code != 0 && code != FWP_E_ALREADY_EXISTS {
+            if code != 0 && code != FWP_E_ALREADY_EXISTS as u32 {
                 FwpmEngineClose0(engine);
                 return Err(format!("FwpmProviderAdd0 failed: {code}"));
             }
@@ -60,7 +60,7 @@ impl WfpFirewall {
             sublayer.providerKey = &PROVIDER_KEY as *const GUID as *mut GUID;
             sublayer.weight = 0x8000;
             let code = FwpmSubLayerAdd0(engine, &sublayer, null_mut());
-            if code != 0 && code != FWP_E_ALREADY_EXISTS {
+            if code != 0 && code != FWP_E_ALREADY_EXISTS as u32 {
                 FwpmEngineClose0(engine);
                 return Err(format!("FwpmSubLayerAdd0 failed: {code}"));
             }

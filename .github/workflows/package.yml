@@ -16,5 +16,7 @@ jobs:
       - run: pwsh tools/package.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: lupard-portable
-          path: Lupard-portable.zip
+          name: lupard-package
+          path: |
+            Lupard-portable.zip
+            installer/Output/Lupard-Setup.exe

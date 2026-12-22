@@ -24,7 +24,7 @@ Lupard is a lightweight, professional per-app internet control tool. It lets you
 
 ## Status
 
-Early development. The project is currently auditing existing open-source foundations before reusing any code. See the Persian specification in [`docs/specification.fa.md`](docs/specification.fa.md).
+Early development. The initial open-source audit is complete: Lupard will be built independently with a Rust service, a non-admin WPF UI, user-mode WFP for allow/block rules, and WinDivert for bounded per-app shaping. See the Persian specification in [`docs/specification.fa.md`](docs/specification.fa.md) and the audit decision in [`docs/audit-decision.fa.md`](docs/audit-decision.fa.md).
 
 ## License
 
